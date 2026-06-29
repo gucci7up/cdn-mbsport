@@ -1,0 +1,27 @@
+services:
+  cdn-mbsport:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - /opt/mbsport/videos-local:/usr/share/nginx/videos:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    expose:
+      - "80"
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.cdn-mbsport-web.rule=Host(`cdn.mbsport.lat`)
+      - traefik.http.routers.cdn-mbsport-web.entrypoints=web
+      - traefik.http.routers.cdn-mbsport-web.middlewares=redirect-to-https@file
+      - traefik.http.services.cdn-mbsport-web.loadbalancer.server.port=80
+      - traefik.http.routers.cdn-mbsport-websecure.rule=Host(`cdn.mbsport.lat`)
+      - traefik.http.routers.cdn-mbsport-websecure.entrypoints=websecure
+      - traefik.http.routers.cdn-mbsport-websecure.tls.certresolver=letsencrypt
+      - traefik.http.services.cdn-mbsport-websecure.loadbalancer.server.port=80
+    networks:
+      - dokploy-network
+      - default
+
+networks:
+  dokploy-network:
+    external: true
